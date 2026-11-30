@@ -38,13 +38,12 @@ def detectar_pulso_fir(senal, fs, f_pulsos, ancho_banda=20.0, umbral_factor=0.4)
     # 5. Detección mediante umbral sobre la envolvente normalizada
     max_env = np.max(envolvente)
 
-    umbral_factor = 0.6
-    ##### Se asegura que el pulso esta dentro del 60% del maximo
     if max_env > 0:
         envolvente_norm = envolvente / max_env ## normaliza: rango[1.0 - 0.0]
     else:
         envolvente_norm = envolvente
         
+    ## Se asegura que el pulso esta dentro del 'umbral_factor'% del maximo
     instantes_deteccion = envolvente_norm > umbral_factor
     
     return senal_filtrada, envolvente, instantes_deteccion
@@ -58,6 +57,7 @@ if __name__ == "__main__":
     duracion = 3.0            # Duración en segundos
     t = np.arange(0, duracion, 1/fs)
     f_pulsos = 60.0           # Frecuencia del pulso que queremos detectar (60 Hz)
+    umbral_detec_factor = 0.35  # Se asegura que el pulso esta dentro del 35% del maximo
     
     # Generar ruido gaussiano blanco
     ruido = np.random.normal(0, 1.2, len(t))
@@ -71,7 +71,7 @@ if __name__ == "__main__":
     senal_con_ruido[pulso_mask] += tono_puro[pulso_mask]
     
     # Ejecutar la función de detección
-    senal_filt, env, detecciones = detectar_pulso_fir(senal_con_ruido, fs, f_pulsos, ancho_banda=20.0, umbral_factor=0.35)
+    senal_filt, env, detecciones = detectar_pulso_fir(senal_con_ruido, fs, f_pulsos, ancho_banda=20.0, umbral_factor=umbral_detec_factor)
     
     # Graficar los resultados con matplotlib.pyplot
     plt.figure(figsize=(12, 9))
@@ -90,7 +90,7 @@ if __name__ == "__main__":
     plt.plot(t, senal_filt, color='blue', alpha=0.6, label='Señal Filtrada (FIR Pasa-banda)')
     plt.plot(t, env, color='darkorange', linewidth=1.5, label='Envolvente (Hilbert)')
     plt.plot(t, detecciones, color='green', linewidth=1.5, label='Señal detectada')  ## ¡Esto es lo que busco!
-    plt.axhline(y=0.6 * np.max(env), color='red', linestyle='--', label='Umbral de Detección')
+    plt.axhline(y=umbral_detec_factor * np.max(env), color='red', linestyle='--', label='Umbral de Detección')
     plt.title('2. Filtrado FIR y Extracción de Envolvente')
     plt.xlabel('Tiempo (s)')
     plt.ylabel('Amplitud')
