@@ -158,23 +158,25 @@ salida_high = np.convolve(entrada, h_high, mode='same')
 h_low = diseñar_fir_pasa_bajos(fs, fc, N)
 salida_low = np.convolve(entrada, h_low, mode='same')
 
-h_band = diseñar_fir_pasa_banda(fs, 75-10, 75+10, N)
-salida_band = np.convolve(entrada, h_band, mode='same')
-env, detecciones = detectar_pulso_fir(salida_band)
 
 tam_bloque = max(1, round(0.05 * fs))  # 50 ms por bloque
 umbral_detector = 0.35  # Amplitud mínima tras el filtro pasa-banda
 
 
+h_band = diseñar_fir_pasa_banda(fs, 75-10, 75+10, N)
+salida_band = np.convolve(entrada, h_band, mode='same')
+env, detecciones = detectar_pulso_fir(salida_band, umbral_detector)
+
 entrada = entrada[:]
 t = t[:]
 
+print(f"\n\n fs: {fs} \n")
 print(f"\n\n np.max(env): {np.max(env)}\n\n")
 plt.figure(figsize=(10, 7))
-plt.plot(t * 1000, entrada, color='blue', linestyle='--', label=f'Señal de entrada')
+plt.plot(t * 1000, entrada, color='blue', label=f'Señal de entrada')
 plt.plot(t*1000, salida_band, "orange", label=f'Señal filtrada')
 plt.plot(t*1000, detecciones, "green", label=f'Deteccion de pulsos de {f_pulsos} Hz')
-plt.axhline(y=umbral_detector * np.max(env), color='red', linestyle='--', label='Umbral de Detección')
+plt.axhline(y=umbral_detector * np.max(env), color='red', linestyle='--', label=f'Umbral de Detección : {umbral_detector * np.max(env):.3f}')
 plt.ylabel('Amplitud')
 plt.grid(True, linestyle='--', alpha=0.6)
 plt.legend(loc='upper right')
@@ -190,7 +192,7 @@ plt.subplot(4, 1, 1)
 plt.plot(t * 1000, entrada, color='crimson', label='Entrada (50 Hz + 300 Hz + 75 Hz)')
 plt.title('1. Señal de Entrada Mezclada (Se observan las ondulaciones de baja frecuencia)')
 plt.ylabel('Amplitud')
-plt.grid(True, linestyle='--', alpha=0.6)
+plt.grid(True, alpha=0.6)
 plt.legend(loc='upper right')
 
 # Gráfica 2: Referencia de alta frecuencia pura
