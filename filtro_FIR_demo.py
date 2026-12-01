@@ -247,8 +247,8 @@ umbral_detector = 0.35  # Amplitud mínima tras el filtro pasa-banda
 detector = Detector75HzTiempoReal(
     fs=fs, f_objetivo=f_pulsos, umbral_amplitud=umbral_detector
 )
-entrada = entrada[:]
-t = t[:]
+entrada = entrada[250:900]
+t = t[250:900]
 salida_band = np.empty_like(entrada)
 env = np.empty_like(entrada)
 detecciones = np.zeros(len(entrada), dtype=bool)
